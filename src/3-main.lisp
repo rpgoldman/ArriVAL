@@ -1,6 +1,10 @@
 
 (in-package :arrival)
 
+(defun buildapp-main (argv)
+  (apply #'simulate-main (rest argv))
+  (uiop:quit 0))
+
 (defun simulate-main (&rest argv)
   (declare (ignorable argv))
   (setf *terminal-io* *error-output*)
@@ -13,7 +17,7 @@
   (ematch argv
     ((list* "--verbose" "0" rest)
      (parse-arguments rest))
-    
+
     ((or (list* "-v" rest)
          (list* "--verbose" "1" rest))
      (setf *verbosity* 1)
@@ -46,10 +50,10 @@
     ((list* (or "-p" "--Eno-precondition") rest)
      (push 'precondition-not-satisfied-error *allowed-conditions*)
      (parse-arguments rest))
-    
+
     ((list domain problem plan-output-file)
      (parse-argument2 domain problem plan-output-file *standard-output*))
-    
+
     ((list domain problem plan-output-file trace-output-file)
      (with-open-file (s trace-output-file :direction :output :if-does-not-exist :create :if-exists :supersede)
        (parse-argument2 domain problem plan-output-file s)))
