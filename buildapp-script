@@ -1,0 +1,32 @@
+#!/bin/bash -x
+
+ASDF_DIR=${ASDF_DIR:-${HOME}/lisp/asdf/build}
+THIS_DIR=$(realpath $(dirname ${BASH_SOURCE}))
+QUICKLISP_DIR=${QUICKLISP_DIR:-~/quicklisp}
+BUILDAPP=${BUILDAPP:-buildapp}
+
+#         --eval '(declaim (optimize speed space safety))' \
+    ${BUILDAPP} --output ArriVAL \
+                --logfile "/tmp/buildapp-arrival-app.log" \
+                --entry "ARRIVAL::BUILDAPP-MAIN" \
+                --load "${ASDF_DIR}/asdf.lisp" \
+                --asdf-path "${THIS_DIR}/" \
+                --load "${QUICKLISP_DIR}/setup.lisp" \
+                --eval '(ql:quickload "trivia")' \
+                --eval '(ql:quickload "alexandria")' \
+                --eval '(ql:quickload "iterate")' \
+                --eval '(ql:quickload "log4cl")' \
+                --eval '(ql:quickload "trivia.quasiquote")' \
+                --load-system "arrival"
+
+
+retVal=$?
+if [ $retVal -ne 0 ]; then
+    echo "Build process failed with exit code $retVal"
+    exit $retVal
+fi
+exit $retVal
+
+# Local Variables:
+# mode: sh
+# End:
